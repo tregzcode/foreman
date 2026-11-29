@@ -1,0 +1,15 @@
+---
+- name: Disable root SSH login
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?\s*PermitRootLogin'
+    line: 'PermitRootLogin no'
+    state: present
+    validate: '/usr/sbin/sshd -t -f %s'
+  notify: restart ssh
+
+- name: Ensure SSH service is running
+  ansible.builtin.service:
+    name: "{{ ssh_service_name | default('ssh') }}"
+    state: started
+    enabled: yes
